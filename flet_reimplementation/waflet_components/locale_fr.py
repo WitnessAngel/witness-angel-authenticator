@@ -200,7 +200,7 @@ CATALOG = {"fr": {
         "En tant que Gardien de Clés, vous aidez à protéger des enregistrements : personne ne peut les déchiffrer sans votre accord.",
     "Create a new authenticator": "Créer un nouvel authentifieur",  # NEW
     "Generate your keys, protected by a passphrase": "Générez vos clés, protégées par une phrase secrète",  # NEW
-    "Restore from a backup": "Restaurer depuis une sauvegarde",  # NEW (06 §5.1; §7 says "Restaurer une sauvegarde")
+    "Restore from a backup": "Restaurer depuis une sauvegarde",  # 06 §5.1 and §7
     "Use a ZIP archive exported earlier": "Utilisez une archive ZIP exportée auparavant",  # NEW
     "I already have one": "J'en ai déjà un",  # NEW
     "On a USB key or in a folder": "Sur une clé USB ou dans un dossier",  # NEW

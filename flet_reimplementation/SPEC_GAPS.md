@@ -38,3 +38,35 @@ the keys and defaults, so this was a convenience, not a gap.
 - `VENDORS/extjson.py` (the copy used by the editable cryptolib install) prints `CALLING JSON DUMPS …` on every dump. 05 OI-39 says the shipped copy does not, but a reimplementation that reuses the cryptolib from source gets the print on stdout.
 - 04 §7.3.1 lists `keystore_secret` as optional for `get_public_authenticator`, but there is no wire fixture for that call carrying a secret.
 - The fixtures were enough for every interop test: normalisation, listing edge cases, accept round trip with the claimant key, error mapping, and the `accept` envelope.
+
+## D. Guardian-first UX (06, OpenSpec change `guardian-first-ux`), November 2026
+
+> **Status (2026-11-19): folded into `specifications/06-ux-redesign.md`**: 13 → §5.1 (and the OpenSpec
+> onboarding-wizard spec); 14 → §7; 15-22 → §12 "Implementation decisions"; 23 → §12.1. Item 24 is a design.md fix.
+
+I did not open the Kivy code for this change. 06, the OpenSpec specs and 02/03 were enough, apart from the items
+below.
+
+| # | Gap | What I did |
+|---|---|---|
+| 13 | **Contradiction on "Try again" after a failed creation.** 06 §5.1 says "back to step 4" and the onboarding-wizard spec says "returns to the safety step", but both also say the passphrase pair is cleared. Step 4 has no passphrase field, so creation could not go on from there. | Try again goes back to **step 3 (Passphrase)**: name, location and hint kept, passphrase pair cleared, safety checkbox unticked. |
+| 14 | Two French texts for "Restore from a backup": `Restaurer depuis une sauvegarde` (§5.1, welcome card) and `Restaurer une sauvegarde` (§7, menu item). One msgid can only have one translation. | `Restaurer depuis une sauvegarde` everywhere. "Restore a backup here" keeps `Restaurer une sauvegarde ici` (a different msgid). |
+| 15 | Startup with **2 or more** authenticators: 06 §2.2 shows the switch sheet, but does not say what is behind it or whether it can be dismissed. | The sheet opens over the splash and cannot be dismissed (there is nothing to go back to). If a folder picker replaces it, it is reopened. |
+| 16 | Detection edge cases not covered by the §2.2 diagram: a stored location that is now **empty**, and a stored **custom** folder that no longer exists. | Empty stored location → probe every candidate as if nothing was stored. Missing custom folder → the dashboard error "The folder of your authenticator was not found" with Retry / Switch authenticator, like an unplugged USB key. |
+| 17 | "Offline keeps the last known state": from where, when nothing was checked during this run? | From memory if a check succeeded during this run, else from the `status_cache` entry (`published_synced` true → Published, false → Not published; `pending_count` from the entry). With neither, the state is Offline with no last known state. |
+| 18 | After Accept/Reject, D6 asks for a confirming quiet refresh. Should it run when `auto_status_check = 0`? | No: the local update is kept, and the user refreshes by hand. |
+| 19 | **Test connection** (§7): what counts as reachable, and which uid is used when there is no current authenticator? | Any answer from the gateway counts as reachable, including `ExistenceError` (not published) and `AuthenticationError` (other secret). With no current authenticator, a random uuid0 is queried. Transport errors show the 06 §8 message. |
+| 20 | **Back up** in web mode: there is no native save dialog. | Saved to the exports folder (as 1.5) with the toast "Backup saved". The same fallback is used when the desktop has no native dialog. |
+| 21 | **Pull-to-refresh** (§6.1): Flet 1.0 has no refresh-indicator control. | The Refresh action is shown on every platform, plus F5 / Ctrl+R on desktop and web. |
+| 22 | The wizard's labelled progress (D3: no global overlay for quiet checks, overlay for crypto) | Keygen keeps the blocking overlay, with the labelled progress visible under it. |
+| 23 | **Texts with no wording in 06**, or with English only. | Written in EN and FR, marked `# NEW` in the "guardian-first UX (06)" section of `waflet_components/locale_fr.py`. They include: validation messages ("Please enter your name", "100 characters maximum", "Please enter a passphrase hint", "Confirm the passphrase"), relative times ("{n} minutes ago", "yesterday", "on {date}"…), dashboard and error labels ("USB key", "Authenticator destroyed", "The folder of your authenticator was not found", the damaged-data message, "More options", "Show details", the licence line), request texts ("1 container", "1 key", "{n} keys", "None", "Recordings", "Request ID", "Requester ID", "Select a request to see its details.", the singular summary sentences, the "Give this ID…" sentence), settings and technical details ("Save", "Gateway URL", "Gateway URL saved", the automatic-check explanation, "Never", "Last check", "Version", "Location"), wizard ("Where to restore it", "Choose a ZIP archive", "Restore", "Recommended"), help topics and glossary, "Log file: {path}", and the Destroy confirmation word `DELETE` / `SUPPRIMER` for an authenticator with no owner name. A translator should review them. |
+| 24 | design.md names `page.on_resized`; the Flet 1.0 event is `page.on_resize`. | Used `page.on_resize`; design.md is corrected. |
+
+Bugs found only in the web walk (task 8.2), not by the stub-page tests. They are fixed, and the view one now has a
+regression assertion:
+
+- Replacing a `View` (breakpoint crossing, refresh) while a dialog was open left a dialog on screen that could no
+  longer be closed. Views are now rebuilt in place (`WaFletApp._replace_view`).
+- WMI-based USB discovery failed on the worker thread (COM not initialised), so no USB key was ever listed on Windows.
+- The bottom sheet took the whole height, with the actions on the left. The wizard fields were narrow and their errors
+  were cut. The disabled Destroy button looked enabled.

@@ -1,6 +1,6 @@
 # 06 — UX redesign: a "guardian-first" interface
 
-This file specifies a **new user interface** for the Witness Angel Authenticator. It is meant to replace the 1.5 screens described in [02](02-ux-and-screens.md). It is a **proposal**: no shipped version implements it yet. The implementation plan is the OpenSpec change [`openspec/changes/guardian-first-ux/`](../openspec/changes/guardian-first-ux/), targeting the reference reimplementation [`flet_reimplementation/`](../flet_reimplementation/).
+This file specifies a **new user interface** for the Witness Angel Authenticator. It is meant to replace the 1.5 screens described in [02](02-ux-and-screens.md). It is a **proposal**: no shipped version implements it yet. The implementation plan is the OpenSpec change [`openspec/changes/guardian-first-ux/`](../openspec/changes/guardian-first-ux/), targeting the reference reimplementation [`flet_reimplementation/`](../flet_reimplementation/), which implements it. The decisions that reimplementation had to take where this file was silent are recorded in [§12](#12-implementation-decisions-reference-reimplementation).
 
 Scope and precedence:
 - **What changes:** screens, navigation, wording, what is computed automatically, and a few new config keys (§2.1).
@@ -219,7 +219,7 @@ The language selector (English / Français) is available at the top of step 0.
 | 2. Your name / Votre nom | Owner field, helper "Shown to the people who choose you as Key Guardian" / "Affiché aux personnes qui vous choisissent comme Gardien de Clés". | Not empty, ≤ 100 characters after trimming ([03 §4.1](03-business-logic.md#41-inputs-and-validation-gui)); live counter `n / 100`. |
 | 3. Passphrase / Phrase secrète | Masked passphrase field with reveal toggle; **confirmation** field; live counter "n / 20 characters minimum" / "n / 20 caractères minimum"; tip "A good passphrase is 4 or more unrelated words." / "Une bonne phrase secrète est composée d'au moins 4 mots sans rapport entre eux."; optional **Suggest a passphrase** / `Suggérer une phrase secrète` (§9). Hint field, helper "A public reminder; never write the passphrase itself" / "Un aide-mémoire public ; n'y écrivez jamais la phrase elle-même". | Rules of [03 §4.1](03-business-logic.md#41-inputs-and-validation-gui) (length 20–100, no back door, OI-10). Confirmation must match: "The passphrases do not match" / "Les phrases secrètes ne correspondent pas". Hint not empty, ≤ 100. If the hint contains the passphrase (case-insensitive, after NFKC): blocking error "The hint must not contain the passphrase" / "L'indice ne doit pas contenir la phrase secrète". |
 | 4. Before you continue / Avant de continuer | Summary (name, location, hint). Warning: "If you forget your passphrase, nobody can recover it, and the recordings that rely on you may never be decrypted." / "Si vous oubliez votre phrase secrète, personne ne pourra la récupérer, et les enregistrements qui comptent sur vous ne pourront peut-être jamais être déchiffrés." Mandatory checkbox "I have stored my passphrase somewhere safe" / "J'ai conservé ma phrase secrète en lieu sûr". Button **Create my authenticator** / `Créer mon authentifieur`. | Checkbox ticked. |
-| 5. Generating / Génération | Progress with step labels: "Preparing…" / "Préparation…", "Generating key 1 of 3" / "Génération de la clé 1 sur 3" (2, 3). Text: "This can take a few minutes on a phone. Keep the app open." / "Cela peut prendre quelques minutes sur un téléphone. Gardez l'application ouverte." No Back. | Creation as [03 §4.2](03-business-logic.md#42-algorithm-gui-path), rollback on failure (OI-11). On failure: "Creation failed. Nothing was kept, you can try again." / "La création a échoué. Rien n'a été conservé, vous pouvez réessayer." + **Try again** / `Réessayer` (back to step 4, fields kept except the passphrase pair, which is cleared). |
+| 5. Generating / Génération | Progress with step labels: "Preparing…" / "Préparation…", "Generating key 1 of 3" / "Génération de la clé 1 sur 3" (2, 3). Text: "This can take a few minutes on a phone. Keep the app open." / "Cela peut prendre quelques minutes sur un téléphone. Gardez l'application ouverte." No Back. | Creation as [03 §4.2](03-business-logic.md#42-algorithm-gui-path), rollback on failure (OI-11). On failure: "Creation failed. Nothing was kept, you can try again." / "La création a échoué. Rien n'a été conservé, vous pouvez réessayer." + **Try again** / `Réessayer` (back to step 3, the passphrase step: name, location and hint kept, the passphrase pair cleared, and the step 4 checkbox has to be ticked again. Step 4 has no passphrase field, so creation cannot go on from there). |
 | 6. Ready / Prêt | Title "Your authenticator is ready" / "Votre authentifieur est prêt". Next steps as cards: **Publish it** / `Le publier` ("So that people can choose you as Key Guardian" / "Pour que d'autres puissent vous choisir comme Gardien de Clés") → Publish confirmation (§5.2); **Make a backup** / `Faire une sauvegarde` → Back up (§7); **Later** / `Plus tard` → dashboard. | – |
 
 The passphrase is held only in memory, only until generation ends, and is cleared from the fields when step 5 starts.
@@ -296,7 +296,7 @@ Confirmation sheet/dialog: title "Reject this request?" / "Rejeter cette demande
 
 ## 7. Overflow menu (⋮) and secondary features
 
-Menu items, in this order, with icons: **Check passphrase** / `Vérifier la phrase secrète` · **Back up** / `Sauvegarder` · **Technical details** / `Détails techniques` · divider · **Settings** / `Paramètres` · **Help** / `Aide` · **About** / `À propos` · divider · **Destroy authenticator…** / `Détruire l'authentifieur…` (error colour). **Restore from a backup** / `Restaurer une sauvegarde` appears only when the current location is empty, which in practice means it is offered from the Switch sheet and the wizard.
+Menu items, in this order, with icons: **Check passphrase** / `Vérifier la phrase secrète` · **Back up** / `Sauvegarder` · **Technical details** / `Détails techniques` · divider · **Settings** / `Paramètres` · **Help** / `Aide` · **About** / `À propos` · divider · **Destroy authenticator…** / `Détruire l'authentifieur…` (error colour). **Restore from a backup** / `Restaurer depuis une sauvegarde` (the same text as the wizard card of §5.1) appears only when the current location is empty, which in practice means it is offered from the Switch sheet and the wizard.
 
 | Feature | Behaviour |
 |---|---|
@@ -363,3 +363,38 @@ Menu items, in this order, with icons: **Check passphrase** / `Vérifier la phra
 | Globe icon (§8.2) | Settings → Language (persisted); also on wizard step 0 |
 | Cog icon, settings panel (§8.1) | ⋮ Settings page |
 | Help icons (§3.5, §4.4, §5.4, §6.1) | ⋮ Help page |
+
+## 12. Implementation decisions (reference reimplementation)
+
+The Flet reimplementation (November 2026) had to decide the points below, which the sections above leave open. Another implementation SHOULD follow them, unless the section concerned is amended. The details are in [`flet_reimplementation/SPEC_GAPS.md`](../flet_reimplementation/SPEC_GAPS.md#d-guardian-first-ux-06-openspec-change-guardian-first-ux-november-2026) (§D).
+
+| Topic | Decision |
+|---|---|
+| Startup with 2 or more authenticators (§2.2) | The switch sheet opens over the splash and cannot be dismissed. If a folder picker replaces it, it is reopened. |
+| Stored location now empty (§2.2) | Treated like "nothing stored": every candidate is probed. |
+| Stored custom folder missing (§2.2) | Dashboard error "The folder of your authenticator was not found" / "Le dossier de votre authentifieur est introuvable", with **Retry** and **Switch authenticator**, like an unplugged USB key. |
+| Last known state when Offline (§2.3, §3) | The state seen during this run if any, else the `status_cache` entry (`published_synced` true → Published, false → Not published, and its `pending_count`). With neither, Offline has no last known state. |
+| Confirming refresh after Accept/Reject (§6) | Skipped when `auto_status_check = 0`: the local update stays until a manual refresh. |
+| Test connection (§7) | Any gateway answer means "Gateway reachable", including `ExistenceError` (not published) and `AuthenticationError` (published with another secret). With no current authenticator, a random uuid0 is queried. Transport errors use the §8 messages. |
+| Back up without a native save dialog (§7) | Web mode, and desktops without a native dialog: the archive goes to the exports folder, as in 1.5, with the toast "Backup saved" / "Sauvegarde enregistrée". |
+| Pull-to-refresh (§6.1) | Not available in Flet 1.0. The Refresh action is shown on every platform, plus F5 / Ctrl+R on desktop and web. |
+| Key generation progress (§5.1 step 5, §2.3) | Key generation is crypto, so it keeps the blocking overlay; the labelled progress stays visible under it. |
+| Destroy confirmation word (§7) | When the authenticator has no owner name, the word to type is `DELETE` / `SUPPRIMER`. |
+
+### 12.1 Texts added during implementation
+
+Some labels have no wording above (validation messages, relative times, error and empty states, technical-details labels, help topics and glossary). The reimplementation wrote them in EN and FR. They are marked `# NEW` in the "guardian-first UX (06)" section of `flet_reimplementation/waflet_components/locale_fr.py`, and a translator should review them. Examples:
+
+| EN | FR |
+|---|---|
+| Please enter your name | Veuillez saisir votre nom |
+| 100 characters maximum | 100 caractères maximum |
+| Please enter a passphrase hint | Veuillez saisir un indice de phrase secrète |
+| {n} minutes ago · yesterday · on {date} | il y a {n} minutes · hier · le {date} |
+| Authenticator destroyed | Authentifieur détruit |
+| Select a request to see its details. | Sélectionnez une demande pour en voir le détail. |
+| Request ID · Requester ID · Recordings | ID de la demande · ID du demandeur · Enregistrements |
+| Gateway URL · Save · Gateway URL saved | URL de la passerelle · Enregistrer · URL de la passerelle enregistrée |
+| Last check · Never | Dernière vérification · Jamais |
+| Where to restore it · Choose a ZIP archive | Où la restaurer · Choisir une archive ZIP |
+| Log file: {path} | Fichier de log : {path} |
