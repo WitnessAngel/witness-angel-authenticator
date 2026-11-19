@@ -298,8 +298,8 @@ def walk_to_safety(app, owner=FIXTURE_OWNER, hint="my usual sentence"):
     click(wizard.next_button)
     assert wizard.step == "passphrase"
     assert wizard.passphrase_input.password and wizard.passphrase_input.can_reveal_password
-    change(wizard.passphrase_input, "short")
-    assert wizard.counter.value == "5 / 20 characters minimum"
+    change(wizard.passphrase_input, "¤" + "x" * 11)  # 12 characters, the 1.5 back door is gone (OI-10)
+    assert wizard.counter.value == "12 / 20 characters minimum" and wizard.next_button.disabled
     assert wizard.passphrase_input.error == "Passphrase must be at least 20 characters long."
     change(wizard.passphrase_input, GOOD_PASSPHRASE)
     change(wizard.confirmation_input, GOOD_PASSPHRASE + "x")
@@ -465,6 +465,9 @@ def test_dashboard_copy_share_and_menu(stub_app, gateway, clipboard):
     start_with_fixture(app, gateway)
     dashboard = app.screens["shell"].dashboard
     assert FIXTURE_OWNER in view_texts(app) and "On this device" in view_texts(app)
+    click(dashboard.location_chip)  # The location chip opens the switch interface
+    assert "Switch authenticator" in dialog_texts(app)
+    app.close_dialog()
     click_label(dashboard.identity_card, "Copy")
     assert clipboard.value == FIXTURE_UID and "Authenticator ID copied" in snack_texts(app)
     click_label(dashboard.identity_card, "Share")  # Desktop: dialog with the full ID
@@ -922,7 +925,7 @@ def test_settings(stub_app, gateway):
     settings._on_auto_change(None)
     assert app.auto_status_check is False
     gateway.calls.clear()
-    app.session.checked_at -= timedelta(minutes=30)
+    app.session.checked_at -= timedelta(hours=1)
     app._on_lifecycle_change(SimpleNamespace(state=ft.AppLifecycleState.RESUME))
     settle(app)
     assert gateway.calls == []  # The toggle suppresses automatic checks

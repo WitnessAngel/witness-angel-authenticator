@@ -393,7 +393,7 @@ def test_i18n():
 
 def test_app_catalog_loaded(stub_app):
     tr.lang = "fr"
-    assert tr._("Authenticator settings") == "Paramètres de l'Authentifieur"  # OI-50
+    assert tr._("The gateway URL must start with https://").startswith("L'URL de la passerelle")  # App catalog
     assert tr._("Authorization requests") == "Demandes d'autorisation"
     assert tr._("The keystore secret of authenticator is not valid").startswith("Le secret de keystore")  # OI-51
 

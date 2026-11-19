@@ -1,8 +1,7 @@
-"""App catalog (loaded before the components one, fixing OI-50 and its "Authentificator" typo)."""
+"""App catalog, loaded before the components one (OI-50). The 1.5 settings-dialog strings left with the dialog
+(guardian-first UX: Settings is a page whose strings live in the components catalog)."""
 
 CATALOG = {"fr": {
-    "Authenticator settings": "Paramètres de l'Authentifieur",
-    "Witness Angel Gateway URL": "URL de la Passerelle Witness Angel",
     "Registry where authenticators can be published": "Registre où les authentifieurs peuvent être publiés",
     "The gateway URL must start with https://": "L'URL de la passerelle doit commencer par https://",
 }}
