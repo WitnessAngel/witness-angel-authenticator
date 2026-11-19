@@ -53,7 +53,7 @@ Severity: **high** (data loss, security, or a feature that cannot work), **mediu
 | OI-22 | low | Writes are not atomic (no temp file + rename, no fsync) for metadata and PEM files. An interrupted write leaves a truncated PEM that later reports as "wrong passphrase". | fix | Write atomically. The file content does not change. | 04 P-8 | `CRYPTO/keystore.py:532-542` |
 | OI-23 | low | `free_keys/` pool, `keystore_pool/` and `cryptainers/` folders are created by shared code but unused by the authenticator. | info | Not needed. | [01 §4](01-architecture-and-platform.md#4-storage-locations-exact-per-os) | `COMP/default_settings.py:150-154` |
 | OI-24 | medium | **No USB discovery on Android.** With Python 3.14 `sys.platform == "android"` falls into the macOS branch; `system_profiler` is missing, so the list is empty (with a warning). Users reach removable media only through the folder chooser. | decide | Offer removable media through the OS folder picker only (SAF). Listing USB volumes natively is optional. | 01 #16 | `CRYPTO/authdevice.py:34-43` |
-| OI-25 | low | Selected location and language are not persisted; each launch starts on "User profile" with the detected language. | decide | Keep, or persist both. | 02 #17 | `COMP/screens/authenticator_management.py:222-247` |
+| OI-25 | low | Selected location and language are not persisted; each launch starts on "User profile" with the detected language. | decide | Keep, or persist both. The redesign ([06](06-ux-redesign.md#10-changes-to-the-dispositions-of-05)) persists both. | 02 #17 | `COMP/screens/authenticator_management.py:222-247` |
 | OI-64 | low | **A corrupted authenticator cannot be destroyed from the app.** Its status is `None` (schema-invalid metadata), and Destroy shares the button group enabled only for status `True` (`COMP/screens/authenticator_management.kv:89-104`). The former 03 state machine showed `Corrupted → Destroy`, which 1.5 cannot do. The user must delete the folder by hand. | decide | Keep Destroy disabled (the folder may not be an authenticator at all); the reference reimplementation does so. Enabling it would require the OI-19 guard to accept a folder whose metadata file exists but is invalid. | new (Flet SPEC_GAPS #7) | `COMP/screens/authenticator_management.py:297-302` |
 
 ## D. Publication
@@ -155,7 +155,7 @@ For each *decide* item, the option taken in `flet_reimplementation/` (see its RE
 | OI-20 | As recommended, plus refusal of an archive with zero keypairs. |
 | OI-21 | Format unchanged; the dialog line of §I is added. |
 | OI-24 | USB listing on desktop only; mobile users reach removable media through the OS folder picker. |
-| OI-25 | Kept: location and language are not persisted. |
+| OI-25 | Kept: location and language are not persisted. The UX redesign ([06 §2.1](06-ux-redesign.md#21-new-configuration-keys)) persists both. |
 | OI-26, OI-28, OI-29, OI-32, OI-47 | As recommended (texts in §I). |
 | OI-43 | Back/Escape goes up one level (detail → list), like the on-screen arrow. |
 | OI-44 | Whole rows are tappable. |
