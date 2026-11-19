@@ -14,21 +14,23 @@ def icon_action(icon, tooltip_msgid, on_click, disabled=False):
 
 
 def top_bar(app, title, back=False, actions=(), disabled=False, menu=False):
-    """02 §1.3: title, optional Back arrow (or `menu` hamburger opening the drawer), right-side icon actions."""
+    """02 §1.3: title, optional Back arrow (or `menu` hamburger opening the drawer), right-side icon actions
+    with tooltips (Material 3 colours, 06 §1.7)."""
     leading = icon_action(ft.Icons.ARROW_BACK, "Back", lambda e: app.go_back(), disabled=disabled) if back else None
     if menu:
         leading = icon_action(ft.Icons.MENU, "Menu", lambda e: app.open_drawer())
     for action in actions:
         action.disabled = disabled
-    return ft.AppBar(title=ft.Text(title), leading=leading, automatically_imply_leading=False, elevation=8,
-                     bgcolor=ft.Colors.BLUE_900, color=ft.Colors.WHITE, actions=list(actions))
+    return ft.AppBar(title=ft.Text(title), leading=leading, automatically_imply_leading=False, actions=list(actions))
 
 
-def language_menu(app):
-    return ft.PopupMenuButton(
-        icon=ft.Icons.LANGUAGE, tooltip=tr._("Language"),
-        items=[ft.PopupMenuItem(content=ft.Text(name), on_click=lambda e, code=code: app.switch_language(code))
-               for code, name in LANGUAGE_NAMES.items()])
+def language_selector(app):
+    """English / Français, applied immediately (and persisted by the app, 06 §2.1)."""
+    def _changed(e):
+        if e.control.selected:
+            app.guarded(app.switch_language)(e.control.selected[0])
+    return ft.SegmentedButton(selected=[tr.lang], show_selected_icon=False, on_change=_changed,
+                              segments=[ft.Segment(value=code, label=ft.Text(name)) for code, name in LANGUAGE_NAMES.items()])
 
 
 def passphrase_field(autofocus=False, label_msgid="Passphrase", **kwargs):
@@ -45,8 +47,8 @@ class FileBrowserDialog:
     """In-app browser (like 1.5's MDFileManager) used on desktop and web, where native pickers need
     zenity/kdialog or are unavailable. `select_folders=True` picks a folder, else a file with `extensions`."""
 
-    def __init__(self, app, start_dir, on_select, select_folders=True, extensions=()):
-        self.app, self.on_select = app, on_select
+    def __init__(self, app, start_dir, on_select, select_folders=True, extensions=(), on_cancel=None):
+        self.app, self.on_select, self.on_cancel = app, on_select, on_cancel
         self.select_folders, self.extensions = select_folders, tuple(e.lower() for e in extensions)
         self.current = Path(start_dir)
         self.listing = ft.ListView(height=360, width=480, spacing=0)
@@ -81,7 +83,7 @@ class FileBrowserDialog:
         self.app.page.update()
 
     def _choose(self, path):
-        self.app.close_dialog()
+        self.app.close_dialog(run_callback=False)
         self.app.guarded(self.on_select)(path)
 
     def show(self):
@@ -90,13 +92,13 @@ class FileBrowserDialog:
             if self.select_folders else []
         self.app.show_dialog(tr._("Select a folder") if self.select_folders else tr._("Select a file"),
                              content=ft.Column([self.path_label, self.listing], tight=True),
-                             actions=actions, close_label=tr._("Cancel"))
+                             actions=actions, close_label=tr._("Cancel"), on_close=self.on_cancel)
 
 
-def pick_path(app, start_dir, on_select, select_folders=True, extensions=()):
+def pick_path(app, start_dir, on_select, select_folders=True, extensions=(), on_cancel=None):
     """Native OS picker on mobile (SAF / document picker paths), in-app browser elsewhere."""
     if not app.is_mobile:
-        FileBrowserDialog(app, start_dir, on_select, select_folders, extensions).show()
+        FileBrowserDialog(app, start_dir, on_select, select_folders, extensions, on_cancel).show()
         return
 
     async def _native():
@@ -109,6 +111,8 @@ def pick_path(app, start_dir, on_select, select_folders=True, extensions=()):
             result = files[0].path if files else None
         if result:
             app.guarded(on_select)(Path(result))
+        elif on_cancel:
+            app.guarded(on_cancel)()
 
     app.page.run_task(_native)
 

@@ -35,6 +35,7 @@ class Translator:
         self.lang = "en"
         self._catalogs = []  # Ordered: first registered catalog wins (app catalog, then components)
         self._listeners = []
+        self.misses = set()  # msgids looked up in a non-English language without a translation (tests)
 
     def add_catalog(self, catalog: dict, first=False):
         """`catalog` maps a language code to a {msgid: msgstr} dict; `first` catalogs take precedence."""
@@ -47,6 +48,7 @@ class Translator:
                 msgstr = catalog.get(self.lang, {}).get(msgid)
                 if msgstr:
                     return msgstr
+            self.misses.add((self.lang, msgid))
         return msgid
 
     def f(self, msgid: str, **kwargs) -> str:
