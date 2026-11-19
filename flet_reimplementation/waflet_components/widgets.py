@@ -32,6 +32,7 @@ def language_selector(app):
 
 def passphrase_field(autofocus=False, label_msgid="Passphrase", **kwargs):
     """OI-13 (decide): masked, with a reveal toggle."""
+    kwargs.setdefault("error_max_lines", 3)  # French errors are long: wrap rather than ellipsize
     return ft.TextField(label=tr._(label_msgid), password=True, can_reveal_password=True, autofocus=autofocus,
                         **kwargs)
 

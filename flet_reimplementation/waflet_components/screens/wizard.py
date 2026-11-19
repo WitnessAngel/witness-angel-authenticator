@@ -25,6 +25,7 @@ from .sheets import confirm_publication, BackupSheet, CheckPassphraseSheet
 
 logger = logging.getLogger(__name__)
 
+STRETCH = ft.CrossAxisAlignment.STRETCH  # Full-width fields, so that errors and helpers are not cut
 CREATE_STEPS = ("location", "name", "passphrase", "safety", "generating", "ready")
 RESTORE_STEPS = ("restore_pick", "restore_location", "restored")
 STEP_TITLES = {
@@ -136,9 +137,9 @@ class WizardScreen(Screen):
         header = []
         if self.step in steps:
             header.append(ft.ProgressBar(value=(steps.index(self.step) + 1) / len(steps)))
-        return ft.Column(expand=True, controls=[*header, ft.Container(
-            expand=True, alignment=ft.Alignment.TOP_CENTER, content=ft.ListView(
-                expand=True, padding=8, controls=[ft.Container(body, width=640)]))])
+        centred = ft.ResponsiveRow(alignment=ft.MainAxisAlignment.CENTER, controls=[  # Readable width on desktops
+            ft.Container(body, col={"xs": 12, "md": 10, "lg": 7, "xl": 6})])
+        return ft.Column(expand=True, controls=[*header, ft.ListView(expand=True, padding=12, controls=[centred])])
 
     def nav_row(self, next_label=None, on_next=None, enabled=True):
         self.next_button = ft.FilledButton(next_label or tr._("Next"), disabled=not enabled,
@@ -302,7 +303,7 @@ class WizardScreen(Screen):
     # ------------------------------------------------------------ create path
 
     def build_location(self):
-        return ft.Column(spacing=8, controls=[
+        return ft.Column(spacing=8, horizontal_alignment=STRETCH, controls=[
             ft.Text(tr._("Where to keep it"), theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
             *self.location_cards("create"),
             self.nav_row(on_next=lambda: self.goto("name"),
@@ -314,10 +315,10 @@ class WizardScreen(Screen):
     def build_name(self):
         self.owner_field = ft.TextField(
             label=tr._("Your name"), value=self.owner, autofocus=True, max_length=MAX_WA_CHARFIELD_LENGTH,
-            helper=tr._("Shown to the people who choose you as Key Guardian"),
-            error=self._field_error("owner", validate_owner(self.owner)),
+            helper=tr._("Shown to the people who choose you as Key Guardian"), helper_max_lines=3,
+            error_max_lines=3, error=self._field_error("owner", validate_owner(self.owner)),
             on_change=self._on_owner_change, on_submit=lambda e: self.app.guarded(self._name_next)())
-        return ft.Column(spacing=12, controls=[
+        return ft.Column(spacing=12, horizontal_alignment=STRETCH, controls=[
             ft.Text(tr._("Your name"), theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
             self.owner_field,
             self.nav_row(on_next=self._name_next, enabled=validate_owner(self.owner) is None)])
@@ -348,9 +349,9 @@ class WizardScreen(Screen):
         self.counter = ft.Text(self.passphrase_counter_text(), size=12)
         self.hint_input = ft.TextField(
             label=tr._("Passphrase hint"), value=self.hint, max_length=MAX_WA_CHARFIELD_LENGTH,
-            helper=tr._("A public reminder; never write the passphrase itself"),
-            error=self._field_error("hint", errors.get("hint")), on_change=self._on_passphrase_change)
-        return ft.Column(spacing=12, controls=[
+            helper=tr._("A public reminder; never write the passphrase itself"), helper_max_lines=3,
+            error_max_lines=3, error=self._field_error("hint", errors.get("hint")), on_change=self._on_passphrase_change)
+        return ft.Column(spacing=12, horizontal_alignment=STRETCH, controls=[
             ft.Text(tr._("Passphrase"), theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
             muted(tr._("A good passphrase is 4 or more unrelated words.")),
             self.passphrase_input, self.counter, self.confirmation_input, self.hint_input,
@@ -392,7 +393,7 @@ class WizardScreen(Screen):
         summary = card(ft.Text(tr._("Your name") + tr._(": ") + self.owner.strip()),
                        ft.Text(tr._("Location") + tr._(": ") + self.location_label()),
                        ft.Text(tr._("Passphrase hint") + tr._(": ") + self.hint.strip()))
-        return ft.Column(spacing=12, controls=[
+        return ft.Column(spacing=12, horizontal_alignment=STRETCH, controls=[
             ft.Text(tr._("Before you continue"), theme_style=ft.TextThemeStyle.HEADLINE_SMALL), summary,
             banner(tr._("If you forget your passphrase, nobody can recover it, and the recordings that rely on you may "
                         "never be decrypted."), role="warning"),
@@ -462,7 +463,7 @@ class WizardScreen(Screen):
             return ft.Column(spacing=16, controls=[
                 banner(tr._("Creation failed. Nothing was kept, you can try again.")),
                 ft.FilledButton(tr._("Try again"), on_click=lambda e: self.app.guarded(self.try_again)())])
-        return ft.Column(spacing=16, controls=[
+        return ft.Column(spacing=16, horizontal_alignment=STRETCH, controls=[
             ft.Text(tr._("Generating"), theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
             ft.Text(self.progress_label),
             ft.ProgressBar(value=self.progress_value),
@@ -559,7 +560,7 @@ class WizardScreen(Screen):
     # ------------------------------------------------------------ existing path
 
     def build_existing(self):
-        return ft.Column(spacing=8, controls=[
+        return ft.Column(spacing=8, horizontal_alignment=STRETCH, controls=[
             ft.Text(tr._("I already have one"), theme_style=ft.TextThemeStyle.HEADLINE_SMALL),
             muted(tr._("On a USB key or in a folder")),
             *self.location_cards("existing"),

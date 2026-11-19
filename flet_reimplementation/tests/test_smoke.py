@@ -249,14 +249,18 @@ def test_shell_badge_and_layouts(stub_app, gateway):
     assert app.session.remote_state == RemoteState.PUBLISHED and shell.badge_count == 2
     assert isinstance(shell.navigation, ft.NavigationBar)
     assert shell.navigation.destinations[1].icon.badge.label == "2"
+    view = app.page.views[-1]
     app.page.width = 1200
     app._on_resize()
     assert isinstance(shell.navigation, ft.NavigationRail)
     assert app.page.views[-1].navigation_bar is None
     assert shell.navigation.destinations[1].icon.badge.label == "2"
+    # Rebuilt in place: a new View would be a new client page, orphaning an open sheet (found in the web walk)
+    assert app.page.views[-1] is view and view.controls[0].content.content.controls[0] is shell.navigation
     app.page.width = 420
     app._on_resize()
     assert isinstance(shell.navigation, ft.NavigationBar)
+    assert app.page.views[-1] is view and view.navigation_bar is shell.navigation
 
 
 def test_resume_throttle_and_f5(stub_app, gateway):
