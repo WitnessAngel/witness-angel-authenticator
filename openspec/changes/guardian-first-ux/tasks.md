@@ -14,7 +14,7 @@ All paths are relative to `flet_reimplementation/`. Run the tests with `.venv/bi
 - [x] 2.2 Add `show_sheet` (BottomSheet below 840 dp, AlertDialog above, registered as current dialog so Escape/Back closes it); verify with a smoke test on a stub page at both widths.
 - [x] 2.3 Switch the theme to Material 3 with seed Blue 900 and `ThemeMode.SYSTEM`, and persist/apply the language from the config before detection (`detect_language` only when unset); verify with a test that a persisted `fr` wins over `LANG=en`.
 - [x] 2.4 Create `SplashScreen` as `home_screen`: runs detection with `run_quiet` and routes to shell, wizard, or shell + switch sheet; verify with smoke tests for the three outcomes.
-- [x] 2.5 Create `ShellScreen` with "My authenticator" and "Requests" destinations (NavigationBar < 840 dp, NavigationRail ≥ 840 dp, pending badge), rebuilt on breakpoint crossing via `page.on_resized`; verify with a smoke test that the badge shows the session's pending count and that both layouts build.
+- [x] 2.5 Create `ShellScreen` with "My authenticator" and "Requests" destinations (NavigationBar < 840 dp, NavigationRail ≥ 840 dp, pending badge), rebuilt on breakpoint crossing via `page.on_resize`; verify with a smoke test that the badge shows the session's pending count and that both layouts build.
 - [x] 2.6 Wire triggers: `page.on_app_lifecycle_state_change` RESUME → `should_auto_check`; F5 / Ctrl+R → manual refresh; verify with a smoke test that simulates a RESUME event before and after 5 minutes and counts gateway calls.
 
 ## 3. Welcome wizard
@@ -63,8 +63,8 @@ All paths are relative to `flet_reimplementation/`. Run the tests with `.venv/bi
 ## 8. Integration and documentation
 
 - [x] 8.1 Rewrite `tests/test_smoke.py` for the new screens and keep `tests/test_services.py` green; verify the full suite passes.
-- [ ] 8.2 Run the app in web mode (`main(view=ft.AppView.WEB_BROWSER, port=8550)`) and walk through: first launch → wizard create → publish (fake or test gateway) → dashboard; switch to a custom folder; inbox accept/reject with a test gateway; settings language switch; verify there is no server traceback and capture screenshots of each screen at 400 dp and 1200 dp widths.
-- [ ] 8.3 Update `flet_reimplementation/README.md` (structure, new screens, OI-25 now persisted, verification done) and `SPEC_GAPS.md` with anything 06 did not specify; fold those gaps back into `specifications/06-ux-redesign.md`; verify the anchor-link check over `specifications/*.md` reports no broken link.
+- [x] 8.2 Run the app in web mode (`main(view=ft.AppView.WEB_BROWSER, port=8550)`) and walk through: first launch → wizard create → publish (fake or test gateway) → dashboard; switch to a custom folder; inbox accept/reject with a test gateway; settings language switch; verify there is no server traceback and capture screenshots of each screen at 400 dp and 1200 dp widths.
+- [x] 8.3 Update `flet_reimplementation/README.md` (structure, new screens, OI-25 now persisted, verification done) and `SPEC_GAPS.md` with anything 06 did not specify; fold those gaps back into `specifications/06-ux-redesign.md`; verify the anchor-link check over `specifications/*.md` reports no broken link.
 
 ## 9. Optional (06 §9)
 

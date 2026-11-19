@@ -49,7 +49,7 @@ Before generation, the wizard SHALL show a summary (name, location, hint), a war
 - **THEN** "Create my authenticator" is disabled
 
 ### Requirement: Generation step
-Generation SHALL run off the UI thread and show labelled progress ("Preparing…", "Generating key 1 of 3", "… 2 of 3", "… 3 of 3"). Back and Escape SHALL be ignored during generation. On failure everything created SHALL be removed. The wizard SHALL then show "Creation failed. Nothing was kept, you can try again." with Try again, which returns to the safety step, keeps the name, location and hint, and clears the passphrase fields. The passphrase fields SHALL be cleared when generation starts.
+Generation SHALL run off the UI thread and show labelled progress ("Preparing…", "Generating key 1 of 3", "… 2 of 3", "… 3 of 3"). Back and Escape SHALL be ignored during generation. On failure everything created SHALL be removed. The wizard SHALL then show "Creation failed. Nothing was kept, you can try again." with Try again, which returns to the passphrase step (the safety step has no passphrase field, so creation could not go on from there), keeps the name, location and hint, clears the passphrase fields and unticks the safety checkbox. The passphrase fields SHALL be cleared when generation starts.
 
 #### Scenario: Back during generation
 - **WHEN** the user presses Back or Escape while keys are generated
