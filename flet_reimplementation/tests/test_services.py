@@ -19,11 +19,9 @@ from waflet_components.formatting import (
     format_keypair_label, format_path_for_display,
 )
 from waflet_components.i18n import tr, detect_language, Translator
-from waflet_components.screens.authenticator_management import (
-    format_authenticator_info, format_check_result, format_location_texts,
+from waflet_components.screens.common import (  # Moved from the 1.5-layout screens (guardian-first UX)
+    format_authenticator_info, format_check_result, format_location_texts, format_publication_report, map_listing_error,
 )
-from waflet_components.screens.authenticator_publication_form import format_publication_report
-from waflet_components.screens.authenticator_revelation_requests import map_listing_error
 from waflet_components.storage import (
     compute_storage_roots, bootstrap_storage, list_authenticator_locations, migrate_custom_dir, is_folder_writable,
     is_folder_accessible, LocationType,
@@ -423,5 +421,5 @@ def test_config_persistence(tmp_path, stub_app):
     reloaded = AppConfig(stub_app.config.path, defaults)
     assert reloaded.get("authenticator", "custom_authenticator_dir") == str(tmp_path / "chosen")
     assert stub_app.config.path.name == "wakeygen_config.ini"
-    assert stub_app.validate_setting("network", "wagateway_url", "http://x/") is not None  # OI-47
-    assert stub_app.validate_setting("network", "wagateway_url", "https://x/jsonrpc/") is None
+    assert stub_app.validate_gateway_url("http://x/") is not None  # OI-47
+    assert stub_app.validate_gateway_url("https://x/jsonrpc/") is None

@@ -71,3 +71,29 @@ def format_path_for_display(path, home_dir=None, sdcard_prefix=None):
             except ValueError:
                 pass
     return str(path)
+
+
+def format_relative_time(dt: datetime, now: datetime = None):
+    """Short relative time for "Checked {time}" and request rows (06 §5.2, §6.1); absolute date after a week."""
+    now = now or datetime.now(timezone.utc)
+    seconds = max(0, (now - dt).total_seconds())
+    minutes, hours, days = int(seconds // 60), int(seconds // 3600), int(seconds // 86400)
+    if minutes < 1:
+        return tr._("just now")
+    if hours < 1:
+        return tr._("1 minute ago") if minutes == 1 else tr.f("{n} minutes ago", n=minutes)
+    if days < 1:
+        return tr._("1 hour ago") if hours == 1 else tr.f("{n} hours ago", n=hours)
+    if days < 7:
+        return tr._("yesterday") if days == 1 else tr.f("{n} days ago", n=days)
+    return tr.f("on {date}", date=format_utc_datetime_label(dt))
+
+
+def plural(count, singular_msgid, plural_msgid):
+    """D8: two msgids, chosen in code (the catalog has no plural support)."""
+    return tr.f(singular_msgid if count == 1 else plural_msgid, n=count)
+
+
+def owner_initials(owner):
+    words = [w for w in (owner or "").replace("-", " ").split() if w[:1].isalnum()]
+    return "".join(w[0] for w in words[:2]).upper() or "?"

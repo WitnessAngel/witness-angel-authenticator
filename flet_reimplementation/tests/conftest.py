@@ -2,6 +2,7 @@ import asyncio
 import json
 import shutil
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -117,6 +118,7 @@ class StubPage:
         self.views, self.overlay, self.dialogs = [], [], []
         self.width = 420
         self.web = False
+        self.task_errors = []
 
     def update(self, *controls):
         pass
@@ -129,7 +131,18 @@ class StubPage:
         return None
 
     def run_task(self, handler, *args):
-        asyncio.run(handler(*args))
+        """Run the coroutine to completion in a fresh loop (in a helper thread, so that nested calls work)."""
+        errors = []
+
+        def _run():
+            try:
+                asyncio.run(handler(*args))
+            except BaseException as exc:  # Re-raised in the caller, like a failing task would be logged
+                errors.append(exc)
+        thread = threading.Thread(target=_run)
+        thread.start()
+        thread.join()
+        self.task_errors += errors  # Like Flet, a failing task does not raise in the caller; checked at teardown
 
 
 @pytest.fixture
@@ -143,10 +156,19 @@ def stub_app(tmp_path, monkeypatch):
     app = WaAuthenticatorApp(StubPage(), storage_roots=compute_storage_roots("desktop", tmp_path / "home"))
     app.setup()
     yield app
+    if getattr(app, "switch_sheet", None) is not None:
+        app.switch_sheet.stop()  # Hot-plug polling thread
     app._executor.shutdown(wait=True)
     tr.lang = "en"
+    assert not app.page.task_errors, app.page.task_errors
 
 
 def flush(app):
     """Wait for the single worker to finish queued tasks (their UI callbacks run inline on the stub page)."""
     app._executor.submit(lambda: None).result()
+
+
+def settle(app, rounds=8):
+    """Flush several times: callbacks may queue further tasks (detection -> remote check -> ...)."""
+    for _ in range(rounds):
+        flush(app)
