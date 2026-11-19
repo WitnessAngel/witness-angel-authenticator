@@ -2,6 +2,7 @@
 import logging
 import os
 import random
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -206,12 +207,21 @@ def list_usb_authdevices(platform):
     if platform != "desktop":
         return []
     try:
+        if os.name == "nt" and not getattr(_com_state, "initialised", False):
+            # WMI needs COM in the calling thread, and probes run on the worker thread (D3). Kept initialised
+            # for the thread's lifetime: uninitialising would break the release of the WMI objects.
+            import pythoncom
+            pythoncom.CoInitialize()
+            _com_state.initialised = True
         from wacryptolib.authdevice import list_available_authdevices
 
         return list_available_authdevices()
     except Exception as exc:  # Missing pyudev/wmi, no udev in container, unsupported OS...
         logger.warning("USB authdevice discovery failed: %r", exc)
         return []
+
+
+_com_state = threading.local()
 
 
 def list_authenticator_locations(roots: StorageRoots, custom_folder, authdevices=None):

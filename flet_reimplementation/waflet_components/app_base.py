@@ -1,5 +1,6 @@
 """App-agnostic Flet shell: config, i18n, single background worker (blocking or quiet), feedback helpers,
 sheets, navigation stack, Back/Escape/refresh keys, resize and lifecycle hooks (01 §2, 02 §1, 06 §4, §8)."""
+import dataclasses
 import functools
 import logging
 import logging.handlers
@@ -190,10 +191,21 @@ class WaFletApp:
     def current_screen(self):
         return self.screens[self.stack[-1]] if self.stack else None
 
+    def _replace_view(self, index, new_view):
+        """Swap the content of the existing View instead of the View itself: a new View is a new Navigator page,
+        and the client then loses track of an open dialog or sheet, which can no longer be closed."""
+        old_view = self.page.views[index]
+        if type(old_view) is not type(new_view) or old_view.route != new_view.route:
+            self.page.views[index] = new_view
+            return
+        for field in dataclasses.fields(new_view):
+            if not field.name.startswith("_"):
+                setattr(old_view, field.name, getattr(new_view, field.name))
+
     def refresh_screen(self, name):
         """Rebuild screen `name` in place if it is in the view stack."""
         if name in self.stack:
-            self.page.views[self.stack.index(name)] = self.screens[name].build_view()
+            self._replace_view(self.stack.index(name), self.screens[name].build_view())
             self.page.update()
 
     def refresh_current_screen(self):
@@ -203,7 +215,7 @@ class WaFletApp:
     def rebuild_stack(self):
         """Rebuild every view of the stack (language switch, breakpoint crossing)."""
         for index, name in enumerate(self.stack):
-            self.page.views[index] = self.screens[name].build_view()
+            self._replace_view(index, self.screens[name].build_view())
         self.page.update()
 
     def notify_session_changed(self):
@@ -392,7 +404,7 @@ class WaFletApp:
             sheet = ft.BottomSheet(
                 dismissible=dismissible, show_drag_handle=True, scrollable=True, use_safe_area=True,
                 content=ft.Container(padding=ft.Padding.only(left=20, right=20, bottom=20), content=ft.Column(
-                    tight=True, scroll=ft.ScrollMode.AUTO, controls=[
+                    tight=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH, controls=[  # The sheet scrolls
                         title_control, content,
                         ft.Row(list(actions), alignment=ft.MainAxisAlignment.END, wrap=True)])))
         sheet._wa_is_sheet = True

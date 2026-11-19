@@ -31,7 +31,11 @@ class DangerZoneScreen(Screen):
                                           on_change=self._on_change)
         self.destroy_button = ft.FilledButton(
             tr._("Destroy"), icon=ft.Icons.DELETE_FOREVER, disabled=True,
-            style=ft.ButtonStyle(bgcolor=ft.Colors.ERROR, color=ft.Colors.ON_ERROR),
+            style=ft.ButtonStyle(  # Keep the Material disabled look until the confirmation matches
+                bgcolor={ft.ControlState.DISABLED: ft.Colors.with_opacity(0.12, ft.Colors.ON_SURFACE),
+                         ft.ControlState.DEFAULT: ft.Colors.ERROR},
+                color={ft.ControlState.DISABLED: ft.Colors.with_opacity(0.38, ft.Colors.ON_SURFACE),
+                       ft.ControlState.DEFAULT: ft.Colors.ON_ERROR}),
             on_click=lambda e: app.guarded(self.destroy)())
         controls = [banner(tr._("Beware, this might make encrypted data using these keys impossible to decrypt."))]
         if session.effective_state == RemoteState.PUBLISHED:
