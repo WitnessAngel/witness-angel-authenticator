@@ -24,6 +24,14 @@ def top_bar(app, title, back=False, actions=(), disabled=False, menu=False):
     return ft.AppBar(title=ft.Text(title), leading=leading, automatically_imply_leading=False, actions=list(actions))
 
 
+def language_menu(app):
+    """Popup menu of the languages (icon action of a top bar)."""
+    return ft.PopupMenuButton(
+        icon=ft.Icons.LANGUAGE, tooltip=tr._("Language"),
+        items=[ft.PopupMenuItem(content=ft.Text(name), on_click=lambda e, code=code: app.switch_language(code))
+               for code, name in LANGUAGE_NAMES.items()])
+
+
 def language_selector(app):
     """English / Français, applied immediately (and persisted by the app, 06 §2.1)."""
     def _changed(e):

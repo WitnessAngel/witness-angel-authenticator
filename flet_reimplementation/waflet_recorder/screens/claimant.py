@@ -9,7 +9,7 @@ from waflet_components.formatting import (
     COLON, TEXT_INDENT, format_authenticator_label, format_keypair_label, format_revelation_request_label, shorten_uid,
 )
 from waflet_components.i18n import tr
-from waflet_components.screens.authenticator_revelation_requests import TAB_LABELS, SYMKEY_STATUS_LABELS
+from waflet_components.screens.common import REQUEST_STATUS_LABELS, SYMKEY_STATUS_LABELS
 from waflet_components.widgets import top_bar, icon_action, readonly_text_box, banner, empty_state
 
 from .. import claimant as claimant_logic
@@ -207,7 +207,7 @@ class ClaimantRequestDetailScreen(Screen):
             tr.f("for {owner}", owner=self._owner(entry))
         return ft.ListTile(
             leading=ft.Icon(ft.Icons.KEY), dense=True, title=ft.Text(title, size=13),
-            subtitle=ft.Text(tr._("Status") + COLON() + tr._(TAB_LABELS.get(status, status))),  # OI-87
+            subtitle=ft.Text(tr._("Status") + COLON() + tr._(REQUEST_STATUS_LABELS.get(status, status))),  # OI-87
             trailing=ft.IconButton(icon=ft.Icons.INFO_OUTLINE, tooltip=tr._("Details"),
                                    on_click=lambda e, entry=entry: self.app.guarded(self.show_summary)(entry)))
 
