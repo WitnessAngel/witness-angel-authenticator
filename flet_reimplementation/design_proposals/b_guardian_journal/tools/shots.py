@@ -1,0 +1,51 @@
+"""Routes of the prototype, with the screenshot each one gives. Used by smoke.py and take_screenshots.py.
+
+Each item: (file name without the width suffix, route, widths).
+"""
+NARROW, WIDE = (400, 860), (1280, 800)
+
+SHOTS = [
+    ("01_welcome", "/welcome", (NARROW, WIDE)),
+    ("02_wizard_location", "/wizard/location", (NARROW,)),
+    ("03_wizard_name", "/wizard/name", (NARROW,)),
+    ("04_wizard_passphrase_errors", "/wizard/passphrase-errors", (NARROW, WIDE)),
+    ("05_wizard_passphrase_errors_fr", "/fr/wizard/passphrase-errors", (NARROW,)),
+    ("06_wizard_hint", "/wizard/hint", (NARROW,)),
+    ("07_wizard_safety", "/wizard/safety", (NARROW, WIDE)),
+    ("08_wizard_generating", "/wizard/generating", (NARROW,)),
+    ("09_wizard_ready", "/wizard/ready", (NARROW,)),
+    ("10_home_requests_pending", "/state/pending", (NARROW, WIDE)),
+    ("11_home_healthy_published", "/state/healthy", (NARROW, WIDE)),
+    ("12_home_not_published", "/state/not-published", (NARROW, WIDE)),
+    ("13_home_usb_not_connected", "/state/usb-missing", (NARROW, WIDE)),
+    ("14_home_gateway_offline", "/state/offline", (NARROW,)),
+    ("15_home_fr", "/fr/state/pending", (NARROW, WIDE)),
+    ("16_command_palette", "/palette", (NARROW, WIDE)),
+    ("17_command_palette_search", "/palette/pass", (NARROW,)),
+    ("18_requests_inbox", "/requests", (NARROW, WIDE)),
+    ("19_request_detail", "/requests/1", (NARROW, WIDE)),
+    ("20_request_accept_passphrase", "/requests/1/accept", (NARROW, WIDE)),
+    ("21_request_accept_wrong_passphrase", "/requests/1/accept-wrong", (NARROW, WIDE)),
+    ("22_request_reject", "/requests/1/reject", (NARROW, WIDE)),
+    ("23_request_accepted", "/requests/3", (NARROW,)),
+    ("24_request_rejected", "/requests/4", (WIDE,)),
+    ("25_request_detail_fr", "/fr/requests/1/accept", (NARROW,)),
+    ("26_switch_authenticator", "/switch", (NARROW, WIDE)),
+    ("27_home_usb_authenticator", "/state/usb", (NARROW,)),
+    ("28_guardian_card", "/card", (NARROW, WIDE)),
+    ("29_publish_confirmation", "/state/not-published/publish", (NARROW, WIDE)),
+    ("30_check_passphrase", "/check", (NARROW,)),
+    ("31_check_passphrase_ok", "/check/ok", (NARROW,)),
+    ("32_backup_export_import", "/backup", (NARROW, WIDE)),
+    ("33_restore_wizard", "/wizard/restore", (NARROW,)),
+    ("34_existing_wizard", "/wizard/existing", (NARROW,)),
+    ("35_settings", "/settings", (NARROW, WIDE)),
+    ("36_help", "/help", (NARROW, WIDE)),
+    ("37_danger_zone", "/danger", (NARROW, WIDE)),
+    ("38_danger_zone_armed", "/danger/armed", (NARROW,)),
+    ("39_technical_details", "/technical", (NARROW,)),
+    ("40_night_home", "/night/state/pending", (NARROW, WIDE)),
+    ("41_night_request", "/night/requests/1/accept", (NARROW,)),
+    ("42_splash", "/splash", (NARROW,)),
+]
+
